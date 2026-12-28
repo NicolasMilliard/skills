@@ -1,21 +1,32 @@
 # Agent skills
 
-Reusable skills for Codex and Claude Code. The examples below use [SDD](skills/sdd/SKILL.md).
+Reusable skills for Codex and Claude Code, managed with [skills.sh](https://skills.sh).
 
-## Install
+## Installation
 
-From your target project's root, link the skill using the absolute path to your local clone.
+### Project
+
+Run from your project's root:
 
 ```sh
-# Codex
-mkdir -p .agents/skills
-ln -s /path/to/this-repo/skills/sdd .agents/skills/sdd
-
-# Claude Code
-mkdir -p .claude/skills
-ln -s /path/to/this-repo/skills/sdd .claude/skills/sdd
+npx skills add NicolasMilliard/skills --skill sdd
 ```
 
-## Test
+### Global
 
-Start a fresh session in the target project. Enter `$sdd` in Codex or `/sdd` in Claude Code. The agent should ask what you want to accomplish.
+```sh
+npx skills add NicolasMilliard/skills --skill sdd --global
+```
+
+## Update
+
+```sh
+npx skills update
+```
+
+## Usage
+
+Start a new session and invoke the [SDD](skills/sdd/SKILL.md) skill:
+
+- **Codex:** `$sdd`
+- **Claude Code:** `/sdd`
