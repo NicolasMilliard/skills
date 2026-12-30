@@ -1,0 +1,40 @@
+name: Skill security
+
+on:
+  pull_request:
+    paths:
+      - 'skills/**'
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Snyk Agent Scan
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -m venv agent-scan
+          agent-scan/bin/pip install --disable-pip-version-check snyk-agent-scan==0.5.17
+          echo "$RUNNER_TEMP/agent-scan/bin" >> "$GITHUB_PATH"
+
+      - name: Scan changed skills
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: python3 -I .github/scripts/scan-skills.py
+
+      - name: Report setup or execution failure
+        if: failure()
+        run: |
+          echo "::warning::Skill scan did not finish. Check the failed step."
+          echo "Skill scan did not finish. See the failed step for details." >> "$GITHUB_STEP_SUMMARY"
